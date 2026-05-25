@@ -1,36 +1,42 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Product Details - Our Store{% endblock %}
+{% block title %}{{ produit.name }} - Our Store{% endblock %}
 
 {% block body %}
 <div class="container my-5">
     <div class="row">
         <div class="col-md-6">
-            <img src="{{ asset('images/airbod.png') }}" class="img-fluid rounded" alt="Product">
+            <img src="{{ asset('images/airbod.png') }}" class="img-fluid rounded" alt="{{ produit.name }}">
         </div>
 
         <div class="col-md-6">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="{{ path('home') }}" class="text-decoration-none">Home</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Product Details</li>
+                    {% if produit.category %}
+                        <li class="breadcrumb-item">
+                            <a href="{{ path('products_by_category', {id: produit.category.id}) }}" class="text-decoration-none">
+                                {{ produit.category.name }}
+                            </a>
+                        </li>
+                    {% endif %}
+                    <li class="breadcrumb-item active">{{ produit.name }}</li>
                 </ol>
             </nav>
 
-            <span class="badge bg-primary mb-3">Electronics</span>
-            <h1 class="mb-3">Wireless Headphones</h1>
-            <h3 class="text-success mb-4">$79.99</h3>
+            {% if produit.category %}
+                <span class="badge bg-primary mb-3">{{ produit.category.name }}</span>
+            {% endif %}
+            <h1 class="mb-3">{{ produit.name }}</h1>
+            <h3 class="text-success mb-4">${{ produit.price }}</h3>
 
             <div class="mb-4">
                 <h5>Description</h5>
-                <p class="text-muted">
-                    Experience premium sound quality with our wireless headphones.
-                    Featuring advanced noise cancellation technology, comfortable over-ear design,
-                    and up to 30 hours of battery life. Perfect for music lovers, travelers, and professionals.
-                </p>
+                <p class="text-muted">{{ produit.description }}</p>
             </div>
 
-            <form>
+            <form action="{{ path('add_to_cart', {id: produit.id}) }}" method="post">
+                <input type="hidden" name="_token" value="{{ csrf_token('add_to_cart') }}">
                 <div class="mb-3">
                     <label for="quantity" class="form-label">Quantity</label>
                     <input type="number" class="form-control" id="quantity" name="quantity" value="1" min="1" max="10" style="max-width: 100px;">
@@ -43,9 +49,10 @@
 
             <div class="mt-4 pt-4 border-top">
                 <ul class="list-unstyled">
-                    <li class="mb-2"><strong>SKU:</strong> WH-2024-001</li>
                     <li class="mb-2"><strong>Availability:</strong> <span class="text-success">In Stock</span></li>
-                    <li class="mb-2"><strong>Category:</strong> Electronics</li>
+                    {% if produit.category %}
+                        <li class="mb-2"><strong>Category:</strong> {{ produit.category.name }}</li>
+                    {% endif %}
                 </ul>
             </div>
         </div>

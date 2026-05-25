@@ -1,32 +1,41 @@
-# TP E-Commerce - Etape 1
-
-Intégration des pages HTML dans un projet Symfony 7.3.
+# TP E-Commerce - EHEI
 
 ## Installation
 
 ```bash
 composer install
+```
+
+Configurer la base de données dans `.env` :
+```
+DATABASE_URL="mysql://root:@127.0.0.1:3306/e_commerce?serverVersion=8.0&charset=utf8mb4"
+```
+
+```bash
+php bin/console doctrine:database:create
+php bin/console doctrine:migrations:migrate
 symfony server:start
 ```
 
-Ensuite copier les images du dossier `files/` du repo du prof dans `public/images/` :
-`item.png`, `mouse.png`, `profile.png`, `airbod.png`, `thumbnail.png`.
+## Pages
 
-## Mapping pages du prof → templates Symfony
+| URL                   | Description                   |
+|-----------------------|-------------------------------|
+| `/`                   | Liste des produits            |
+| `/product/{id}`       | Détail d'un produit           |
+| `/categories`         | Liste des catégories          |
+| `/category/{id}`      | Produits d'une catégorie      |
+| `/cart`               | Panier (session)              |
+| `/cart/add/{id}`      | Ajouter au panier (POST)      |
+| `/cart/remove/{id}`   | Retirer du panier             |
+| `/login`              | Connexion                     |
+| `/register`           | Inscription                   |
+| `/logout`             | Déconnexion                   |
+| `/profile`            | Profil (protégé : ROLE_USER)  |
 
-| Page du prof                       | Route                     | Template Twig                       |
-|------------------------------------|---------------------------|-------------------------------------|
-| `files/index.html` (Accueil)       | `/`                       | `home.html.twig`                    |
-| `files/product_details.html`       | `/product/{id}`           | `product_details.html.twig`         |
-| `files/browse_categories.html`     | `/categories`             | `categories.html.twig`              |
-| `files/products_by_category.html`  | `/category/{name}`        | `products_by_category.html.twig`    |
-| `files/cart.html`                  | `/cart`                   | `cart.html.twig`                    |
-| `files/login.html`                 | `/login`                  | `login.html.twig`                   |
-| `files/profile.html`               | `/profile`                | `profile.html.twig`                 |
+## Architecture Cart (Etape 3)
 
-## Notes
-
-- Pas de base de données utilisée.
-- Pas de JavaScript dynamique (seulement Bootstrap JS pour la navbar).
-- Toutes les templates héritent de `base.html.twig` (navbar + footer mutualisés).
-- Les liens utilisent `{{ path('nom_route') }}` au lieu d'URL en dur.
+- `CartInterface` : contrat du panier
+- `SessionCart` : implémentation via session Symfony
+- `ApiCart` : implémentation alternative (pour tester SOLID)
+- `CartHandler` : utilise `CartInterface` via `#[Autowire]`
